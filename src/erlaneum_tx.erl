@@ -73,17 +73,7 @@ set(Key, Value, Tx) -> maps:put(Key, Value, Tx).
 %%                          data, accessList])
 %%============================================================================
 serialize_unsigned(Tx) ->
-    Fields = [
-        erlaneum_rlp:encode_integer(maps:get(chain_id, Tx)),
-        erlaneum_rlp:encode_integer(maps:get(nonce, Tx)),
-        erlaneum_rlp:encode_integer(maps:get(max_priority_fee_per_gas, Tx)),
-        erlaneum_rlp:encode_integer(maps:get(max_fee_per_gas, Tx)),
-        erlaneum_rlp:encode_integer(maps:get(gas_limit, Tx)),
-        encode_address(maps:get(to, Tx)),
-        erlaneum_rlp:encode_integer(maps:get(value, Tx)),
-        erlaneum_rlp:encode(maps:get(data, Tx)),
-        encode_access_list(maps:get(access_list, Tx))
-    ],
+    Fields = tx_fields(Tx),
     <<?TYPE_BYTE, (erlaneum_rlp:encode(Fields))/binary>>.
 
 %%============================================================================
@@ -93,37 +83,31 @@ serialize_unsigned(Tx) ->
 %%   v is the recovery ID (0 or 1) for EIP-1559 — NOT the legacy +27 formula.
 %%============================================================================
 serialize_signed(Tx, {R, S, V}) ->
-    Fields = [
-        erlaneum_rlp:encode_integer(maps:get(chain_id, Tx)),
-        erlaneum_rlp:encode_integer(maps:get(nonce, Tx)),
-        erlaneum_rlp:encode_integer(maps:get(max_priority_fee_per_gas, Tx)),
-        erlaneum_rlp:encode_integer(maps:get(max_fee_per_gas, Tx)),
-        erlaneum_rlp:encode_integer(maps:get(gas_limit, Tx)),
-        encode_address(maps:get(to, Tx)),
-        erlaneum_rlp:encode_integer(maps:get(value, Tx)),
-        erlaneum_rlp:encode(maps:get(data, Tx)),
-        encode_access_list(maps:get(access_list, Tx)),
-        erlaneum_rlp:encode_integer(V),
-        erlaneum_rlp:encode(R),
-        erlaneum_rlp:encode(S)
+    Fields = tx_fields(Tx) ++ [
+        erlaneum_rlp:encode_integer_binary(V),
+        R,
+        S
     ],
     <<?TYPE_BYTE, (erlaneum_rlp:encode(Fields))/binary>>.
 
 %%============================================================================
-%% Internal helpers
+%% Internal: build the raw (unencoded) field list for the tx.
+%% Each element is either a binary (byte string) or a list.
+%% erlaneum_rlp:encode/1 will handle the final RLP encoding.
 %%============================================================================
+tx_fields(Tx) ->
+    [
+        erlaneum_rlp:encode_integer_binary(maps:get(chain_id, Tx)),
+        erlaneum_rlp:encode_integer_binary(maps:get(nonce, Tx)),
+        erlaneum_rlp:encode_integer_binary(maps:get(max_priority_fee_per_gas, Tx)),
+        erlaneum_rlp:encode_integer_binary(maps:get(max_fee_per_gas, Tx)),
+        erlaneum_rlp:encode_integer_binary(maps:get(gas_limit, Tx)),
+        case maps:get(to, Tx) of <<>> -> <<>>; A -> A end,
+        erlaneum_rlp:encode_integer_binary(maps:get(value, Tx)),
+        maps:get(data, Tx),
+        access_list_raw(maps:get(access_list, Tx))
+    ].
 
-encode_address(<<>>) ->
-    erlaneum_rlp:encode(<<>>);
-encode_address(Addr) when byte_size(Addr) =:= 20 ->
-    erlaneum_rlp:encode(Addr).
-
-encode_access_list([]) ->
-    erlaneum_rlp:encode([]);
-encode_access_list(Entries) ->
-    EncodeEntry = fun({Addr, StorageKeys}) ->
-        EncAddr = erlaneum_rlp:encode(Addr),
-        EncKeys = erlaneum_rlp:encode([erlaneum_rlp:encode(K) || K <- StorageKeys]),
-        erlaneum_rlp:encode([EncAddr, EncKeys])
-    end,
-    erlaneum_rlp:encode([EncodeEntry(E) || E <- Entries]).
+access_list_raw([]) -> [];
+access_list_raw(Entries) ->
+    [[Addr, [K || K <- Keys]] || {Addr, Keys} <- Entries].

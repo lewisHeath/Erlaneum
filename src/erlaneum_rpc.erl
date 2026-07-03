@@ -35,10 +35,10 @@ request(Method, Params, RpcUrl) ->
         <<"id">>      => Id
     }),
     case http_post(RpcUrl, Body) of
-        {ok, {200, RespBody}} ->
-            #{<<"result">> := Result} = json:decode(RespBody),
+        {ok, {{_, 200, _}, _Headers, RespBody}} ->
+            #{<<"result">> := Result} = json:decode(list_to_binary(RespBody)),
             {ok, Result};
-        {ok, {Status, _}} ->
+        {ok, {{_, Status, _}, _Headers, _Body}} ->
             {error, {http_error, Status}};
         {error, Reason} ->
             {error, Reason}
@@ -107,7 +107,9 @@ send_raw_transaction(SignedTxBin) ->
     send_raw_transaction(SignedTxBin, rpc_url()).
 
 send_raw_transaction(SignedTxBin, RpcUrl) ->
-    TxHex = erlaneum_hex:bin_to_hex(SignedTxBin),
+    %% Use fixed-width hex so leading zero nibbles (e.g. type byte 0x02)
+    %% are preserved — minimal encoding would turn 0x02 into 0x2.
+    TxHex = erlaneum_hex:bin_to_hex(SignedTxBin, byte_size(SignedTxBin)),
     case request(eth_sendRawTransaction, [TxHex], RpcUrl) of
         {ok, Hash} -> {ok, Hash};
         Other      -> Other

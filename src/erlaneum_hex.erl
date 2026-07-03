@@ -33,7 +33,7 @@ hex_to_bin(<<"0x", Hex/binary>>, Size) when is_integer(Size), Size > 0 ->
 %%    bin_to_hex(<<>>)        -> <<"0x0">>
 %%============================================================================
 bin_to_hex(<<>>) ->
-    <<"0x0">>;
+    <<"0x">>;
 bin_to_hex(Bin) ->
     Stripped = strip_leading_zeros(Bin),
     Hex = binary:encode_hex(Stripped, lowercase),
