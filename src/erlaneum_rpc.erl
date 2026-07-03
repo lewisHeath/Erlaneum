@@ -6,7 +6,7 @@
          get_block_by_number/2, get_block_by_number/3,
          send_raw_transaction/1, send_raw_transaction/2,
          max_priority_fee_per_gas/0, max_priority_fee_per_gas/1,
-         hex_to_int/1]).
+         hex_to_int/1, rpc_url/0]).
 
 %%============================================================================
 %% JSON-RPC transport over HTTP.

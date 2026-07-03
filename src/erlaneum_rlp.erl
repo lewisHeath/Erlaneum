@@ -1,5 +1,5 @@
 -module(erlaneum_rlp).
--export([encode/1, decode/1, encode_integer/1]).
+-export([encode/1, decode/1, encode_integer/1, encode_integer_binary/1]).
 
 %%============================================================================
 %% RLP (Recursive Length Prefix) encoder/decoder.
