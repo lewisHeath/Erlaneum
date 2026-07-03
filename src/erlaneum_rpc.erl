@@ -147,6 +147,8 @@ hex_to_int(<<"0x", Hex/binary>>) ->
 
 http_post(Url, Body) ->
     inets:start(),
+    ssl:start(),
+    BodyBin = iolist_to_binary(Body),
     Request = {binary_to_list(Url), [],
-               "application/json", binary_to_list(Body)},
+               "application/json", binary_to_list(BodyBin)},
     httpc:request(post, Request, [{timeout, 30000}], []).
