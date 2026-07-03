@@ -7,3 +7,4 @@ erlaneum.d
 priv/
 c_src/*.o
 c_src/env.mk
+*.swp
