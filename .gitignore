@@ -1,0 +1,6 @@
+ebin/
+erl_crash.dump
+*.dump
+.erlang.mk/
+erlaneum.d
+.claude/
