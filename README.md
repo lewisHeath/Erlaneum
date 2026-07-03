@@ -8,8 +8,8 @@ Built from scratch against the Ethereum Yellow Paper specs. No node software, no
 
 ```erlang
 %% Send 0.01 ETH on Sepolia
-PrivKey = hex_to_bin("0x4c0883a69102937d6231471b5dbb6204fe5129617082793e3f1c3e2e1f3e91f2"),
-To      = hex_to_bin("0x94f626166e1e5c75eb25399664a2bf00ccb001", 20),
+PrivKey = erlaneum_hex:hex_to_bin(<<"0x4c0883a69102937d6231471b5dbb6204fe5129617082793e3f1c3e2e1f3e91f2">>),
+To      = erlaneum_hex:hex_to_bin(<<"0x94f626166e1e5c75eb25399664a2bf00ccb001">>, 20),
 Value   = 10000000000000000,  %% 0.01 ETH in wei
 
 {ok, TxHash} = erlaneum:send_transaction(PrivKey, To, Value).
